@@ -1,38 +1,28 @@
-# VBPT for Android: Volume Button Playback Controls
+# VBPT for Android — Volume Buttons Toggle Playback
 
-VBPT (Volume Buttons Toggle Playback) is an experimental Android app that maps physical volume-button gestures to music playback and custom macros. Use Android volume buttons to play or pause, skip tracks, or run actions with configurable waits.
+Use the physical volume buttons on your Android phone to play or pause music, skip tracks, and run custom macros. Assign actions to double taps, holds, or a press of both volume buttons.
 
-## Download
-
-Download and install [VBPT v1.8](VBPT-1.8.apk) on Android 8.0 or newer. The Android Studio project is in [VBPT-1.8-source.zip](VBPT-1.8-source.zip).
+**[Download the VBPT v1.12 APK](VBPT-1.12.apk)** · [Download the Android Studio project](VBPT-1.12-source.zip)
 
 ## Features
 
-- Play or pause with both volume buttons or double-tap gestures
-- Configure single-press and hold actions for media playback
-- Build macros from playback and volume actions with adjustable waits
-- Adjust gesture timing and vibration feedback
-- Run a foreground notification mode for background use
+- Play, pause, or skip tracks with configurable volume button gestures.
+- Build macros with several actions and adjustable waits.
+- Preview five vibration presets, including Heartbeat and Whoop.
+- Adjust tap and hold timing. Dark theme is on by default.
 
-## Setup
+## Install on Android
 
-1. Install the APK and open VBPT.
-2. Enable **Duet volume shortcuts** in Android Accessibility settings.
-3. Configure gestures and macros in the app.
-4. Check **Connection details** if Android disconnects Accessibility.
+1. Download and install the APK on Android 8.0 or later.
+2. Open **VBPT** and enable **VBPT volume shortcuts** in Android Accessibility.
+3. Tap a gesture to edit its actions. Open **Settings → Vibration preset** to preview or choose feedback.
 
-Android requires Accessibility access to detect hardware volume-button gestures across apps. VBPT does not request screen-content access and has no network permission. It cannot grant or restore its own Accessibility access.
+## Compatibility
 
-## Compatibility and known issue
+This build is experimental. Accessibility shutoff was reported on a Vivo iQOO Neo 9S Pro running Android 17. On some devices, including the reported iQOO, volume presses may never reach VBPT while the screen is off and playback is paused. Media controls also depend on the receiving player.
 
-VBPT requires Android 8.0 or later. This build is experimental. On a Vivo iQOO Neo 9S Pro running Android 17, Accessibility has repeatedly switched off when leaving the settings screen, including with Battery Saver off. That issue remains unresolved. Android and phone manufacturers control this permission and background behavior.
-
-Media commands depend on the music player. Some devices intercept the simultaneous volume-button gesture. Use double-tap if that gesture is intercepted.
+VBPT uses Accessibility to detect physical volume keys across apps. It requests no screen content or network access.
 
 ## Source
 
-The source archive contains the Android project. See the app README for build instructions and implementation notes.
-
-## Search phrases
-
-Android volume button play pause, Android physical button media controls, volume button playback toggle, volume button macro app, Android accessibility media shortcut, customize hardware volume buttons.
+Open the [Android Studio project](source/README.md) to build the app and read the technical notes.

@@ -1,0 +1,12 @@
+<resources>
+<string name="description">VBPT detects volume button gestures to run media shortcuts. It ignores other keys, does not read screen content and sends no data off your phone.</string>
+<style name="Theme" parent="android:style/Theme.Material.NoActionBar">
+ <item name="android:fontFamily">sans</item>
+ <item name="android:colorAccent">#B69CFF</item>
+ <item name="android:windowBackground">#15131B</item>
+ <item name="android:windowLightStatusBar">false</item>
+ <item name="android:statusBarColor">#15131B</item>
+ <item name="android:navigationBarColor">#15131B</item>
+ <item name="android:windowLightNavigationBar">false</item>
+</style>
+</resources>

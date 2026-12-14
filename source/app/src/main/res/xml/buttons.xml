@@ -1,0 +1,5 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:accessibilityEventTypes="typeViewClicked" android:packageNames="app.duet"
+ android:description="@string/description" android:accessibilityFeedbackType="feedbackGeneric"
+ android:canRetrieveWindowContent="false" android:canRequestFilterKeyEvents="true"
+ android:accessibilityFlags="flagRequestFilterKeyEvents" android:settingsActivity="app.duet.MainActivity"/>
