@@ -82,3 +82,7 @@ The home screen has been simplified and dark-theme contrast improved across card
 ## Version 1.12
 
 Open **Settings → Vibration preset** to choose Click, Thump, Double tap, Heartbeat, or Whoop. Tap a preset to preview it, then tap Save to use it for gesture feedback. Thump keeps the original vibration on upgrade. Whoop uses three pulses that build to a stronger finish on phones with vibration amplitude control. Phones without amplitude control use the rhythm of each preset.
+
+## Version 1.13
+
+Choose Open assistant in a gesture macro to request the phone's voice assistant. Android and the assistant app decide whether the request can open, especially while locked or in the background. Power button gestures are handled by Android and the phone manufacturer. The Power button settings button opens Android Settings so you can look for those options.

@@ -254,6 +254,17 @@ public class MainActivity extends Activity {
         slider(timing,"Tap window","window",100,450,250);
         slider(timing,"Hold duration","hold",500,2000,600);
         add(timing,toggle("Handle gestures with screen off","screenOffGestures",INK),0);
+        add(timing,button("Power button settings",PURPLE,LIGHT,()->{
+            new AlertDialog.Builder(this).setTitle("Power button shortcuts")
+                .setMessage("Power-button gestures are controlled by Android and your phone. Look for power button or shortcut settings to assign your assistant.")
+                .setNegativeButton("Cancel",null)
+                .setPositiveButton("Open settings",(d,w)->{
+                    try { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                    catch (ActivityNotFoundException error) {
+                        Toast.makeText(this,"Could not open settings",Toast.LENGTH_SHORT).show();
+                    }
+                }).show();
+        }),8);
         add(timing,toggle("Vibrate on gesture","buzz",INK),6);
         add(timing,button("Vibration preset · " + VibrationPreset.selected(p).label,
                 PURPLE,LIGHT,this::chooseVibration),4);
@@ -357,7 +368,7 @@ public class MainActivity extends Activity {
             void choose(int i) {
                 new AlertDialog.Builder(MainActivity.this).setTitle("Choose action")
                     .setItems(Macros.names,(d,w)->{
-                        if(w<9) set(i,""+w);
+                        if(w != 9) set(i,""+w);
                         else {
                             String[] times={"100","250","500","750","1000","1500","2000","3000","5000","10000","30000"};
                             String[] labels=new String[times.length];

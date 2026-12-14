@@ -9,7 +9,7 @@ import android.view.KeyEvent;
 final class Macros {
     static final String[] gestures = {"Both buttons","Double tap up","Double tap down","Hold up","Hold down"};
     static final String[] defaults = {"0","0","0","1","2"};
-    static final String[] names = {"Play / pause","Next track","Previous track","Play","Pause","Fast forward","Rewind","Volume up","Volume down","Wait"};
+    static final String[] names = {"Play / pause","Next track","Previous track","Play","Pause","Fast forward","Rewind","Volume up","Volume down","Wait","Open assistant"};
     static final int[] codes = {85,87,88,126,127,90,89};
     static String get(SharedPreferences prefs,int i) {
         return prefs.getString("macro"+i,defaults[i]);
@@ -75,6 +75,17 @@ final class Macros {
         }
         monitor.postDelayed(readback,400);
     }
+    void openAssistant() {
+        Intent intent = new Intent(Intent.ACTION_VOICE_COMMAND)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            context.startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException error) {
+            android.widget.Toast.makeText(context,
+                    "No voice assistant is available. Check your default assistant settings.",
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
     void vibrate(VibrationPreset preset) {
         Vibrator vibrator = context.getSystemService(Vibrator.class);
         if (vibrator == null || !vibrator.hasVibrator()) return;
@@ -101,7 +112,8 @@ final class Macros {
             else {
                 int action = Integer.parseInt(step);
                 queue.postDelayed(() -> {
-                    if (action>=7) volume(action-7);
+                    if (action == 10) openAssistant();
+                    else if (action>=7) volume(action-7);
                     else {
                         audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,codes[action]));
                         audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,codes[action]));
