@@ -2,7 +2,7 @@
 
 Use the physical volume buttons on your Android phone to play or pause music, skip tracks, and run custom macros. Assign actions to double taps, holds, or a press of both volume buttons.
 
-**[Download the VBPT v1.12 APK](VBPT-1.12.apk)** · [Download the Android Studio project](VBPT-1.12-source.zip)
+**[Download the VBPT v1.13 APK](VBPT-1.13.apk)** · [Android Studio source](source/)
 
 ## Features
 
