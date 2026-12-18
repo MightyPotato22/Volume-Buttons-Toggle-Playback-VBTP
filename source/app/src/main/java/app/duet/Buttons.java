@@ -14,6 +14,8 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
     Macros macros;
     final Handler timer = new Handler(Looper.getMainLooper());
     PowerManager.WakeLock gestureWakeLock;
+    private final int[] boundaryAtPress = {-1, -1};
+    private final Handler correctionTimer = new Handler(Looper.getMainLooper());
     final Runnable releaseWakeLock=()->{
         if (gestureWakeLock!=null && gestureWakeLock.isHeld()) gestureWakeLock.release();
     };
@@ -55,6 +57,8 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
     }
     void reset() {
         timer.removeCallbacks(alarm);
+        correctionTimer.removeCallbacksAndMessages(null);
+        boundaryAtPress[0] = boundaryAtPress[1] = -1;
         macros.cancel();
         engine = new Gestures(this,prefs.getInt("window",250),prefs.getInt("hold",600));
     }
@@ -63,7 +67,28 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
         if (!"session".equals(key)) reset();
     }
     public boolean enabled(int i) { return !Macros.get(prefs,i).isEmpty(); }
-    public void trigger(int i) { macros.run(Macros.get(prefs,i),prefs); }
+    public void trigger(int i) {
+        if (i == 0 && systemKeys()) {
+            int first = engine.down[0] && engine.start[0] < engine.start[1] ? 0 : 1;
+            int boundary = boundaryAtPress[first];
+            if (boundary >= 0) {
+                correctionTimer.postDelayed(() -> restoreBoundary(first, boundary), 200);
+            }
+        }
+        macros.run(Macros.get(prefs,i),prefs);
+    }
+
+    private void restoreBoundary(int first, int boundary) {
+        AudioManager audio = macros.audio;
+        int current = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        int expected = boundary + (first == 0 ? -1 : 1);
+        if (current != expected) return;
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, boundary, AudioManager.FLAG_SHOW_UI);
+        } catch (SecurityException error) {
+            android.util.Log.w("VBPT", "Could not restore media volume", error);
+        }
+    }
     public boolean systemKeys() { return prefs.getBoolean("immediateKeys",false); }
     public String holdSteps(int key) { return Macros.get(prefs,3+key); }
     public void volume(int key) { macros.volume(key); }
@@ -81,6 +106,15 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
         boolean pass;
         if (e.getAction()==KeyEvent.ACTION_DOWN) {
             if (e.getRepeatCount()==0) {
+                correctionTimer.removeCallbacksAndMessages(null);
+                boundaryAtPress[key] = -1;
+                if (systemKeys() && enabled(0) && !engine.down[1-key]) {
+                    AudioManager audio = macros.audio;
+                    int level = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+                    int limit = key == 0 ? audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                            : (Build.VERSION.SDK_INT >= 28 ? audio.getStreamMinVolume(AudioManager.STREAM_MUSIC) : 0);
+                    if (level == limit) boundaryAtPress[key] = limit;
+                }
                 if (engine.down[key]) engine.release(key,e.getEventTime(),true);
                 engine.press(key,e.getEventTime());
             }
@@ -102,6 +136,7 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
         if (prefs!=null) prefs.unregisterOnSharedPreferenceChangeListener(this);
         timer.removeCallbacks(alarm);
         timer.removeCallbacks(releaseWakeLock);
+        correctionTimer.removeCallbacksAndMessages(null);
         if (gestureWakeLock!=null && gestureWakeLock.isHeld()) gestureWakeLock.release();
         if (macros!=null) macros.close();
         engine=null;
