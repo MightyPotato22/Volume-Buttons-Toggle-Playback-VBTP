@@ -214,38 +214,46 @@ public class MainActivity extends Activity {
             add(session,button("Connection details",PURPLE,LIGHT,this::details),8);
             add(page,session,14);
         }
-        section("Gestures");
+        section("Triggers & macros");
 
         LinearLayout card=box(false);
         card.setBackground(bg(SURFACE,22));
-        String[] icons={"±","↑↑","↓↓","↑","↓"};
-        for(int i=0;i<5;i++) {
+        int shown=0;
+        for(int i=0;i<Macros.nextTriggerId(p);i++) {
+            if(!Macros.triggerActive(p,i)) continue;
             final int index=i;
+            if(shown++>0) {
+                View line=new View(this);
+                line.setBackgroundColor(0xff393542);
+                card.addView(line,-1,dp(1));
+            }
             LinearLayout row=box(true);
-            pad(row,14,13);
-            TextView icon=label(icons[i],19,PURPLE,true);
+            pad(row,14,11);
+            TextView icon=label(i==0?"±":i==1?"↑↑":i==2?"↓↓":i==3?"↑":i==4?"↓":"··",18,PURPLE,true);
             icon.setGravity(Gravity.CENTER);
             icon.setBackground(bg(LIGHT,14));
             row.addView(icon,dp(44),dp(44));
             LinearLayout words=box(false);
             pad(words,13,0);
-            add(words,label(Macros.gestures[i],16,INK,true),0);
+            add(words,label(Macros.triggerName(p,i),15,INK,true),0);
             String seq=Macros.get(p,i);
-            String summary=i>=3 && seq.isEmpty() ? "Repeat media volume" : Macros.describe(seq);
-            if (i>=3 && !seq.isEmpty() && Gestures.volumeDirection(seq,i-3)>=0) summary+=" · Repeat";
-            add(words,label(summary,14,SUB,false),4);
+            String summary=(i==3||i==4) && seq.isEmpty() ? "Repeat media volume" :
+                    seq.isEmpty() ? "No actions · Tap to configure" : Macros.describe(seq);
+            if ((i==3||i==4) && !seq.isEmpty() && Gestures.volumeDirection(seq,i-3)>=0) summary+=" · Repeat";
+            add(words,label(summary,13,SUB,false),4);
             fill(row,words);
-            add(row,label("›",24,SUB,false),0);
+            TextView remove=button("×",PURPLE,WHITE,()->removeTrigger(index));
+            remove.setContentDescription("Remove "+Macros.triggerName(p,index));
+            remove.setMinWidth(dp(44));
+            remove.setTextSize(21);
+            add(row,remove,0);
             row.setOnClickListener(v->edit(index));
             row.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x35c2aaff),null,bg(SURFACE,20)));
             add(card,row,0);
-            if(i<4) {
-                View line=new View(this);
-                line.setBackgroundColor(0xff393542);
-                card.addView(line,-1,dp(1));
-            }
         }
+        if(shown==0) add(card,label("No triggers. Add a tap sequence to start.",14,SUB,false),16);
         add(page,card,14);
+        add(page,button("+  Add trigger sequence",PURPLE,LIGHT,this::addTrigger),10);
         section("Settings");
         LinearLayout timing=box(false);
         timing.setBackground(bg(SURFACE,22));
@@ -304,6 +312,65 @@ public class MainActivity extends Activity {
                 player.vibrate(presets[selected[0]]));
     }
 
+    void removeTrigger(int index) {
+        p.edit().putBoolean("triggerActive"+index,false).putString("macro"+index,"").apply();
+        render();
+    }
+
+    void addTrigger() {
+        ArrayList<String> pattern=new ArrayList<>();
+        ScrollView container=new ScrollView(this);
+        LinearLayout body=box(false);
+        pad(body,20,12);
+        container.addView(body);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Build trigger sequence")
+                .setView(container).setNegativeButton("Cancel",null).setPositiveButton("Save",null).create();
+        class TriggerEditor {
+            void append(String key) { if(pattern.size()<8) { pattern.add(key); draw(); } }
+            void draw() {
+                body.removeAllViews();
+                add(body,label("Add the volume-button taps in order. Match requires the same sequence.",14,SUB,false),0);
+                for(int i=0;i<pattern.size();i++) {
+                    final int n=i;
+                    LinearLayout row=box(true);
+                    fill(row,button((i+1)+"   Tap volume "+(pattern.get(i).equals("0")?"up":"down"),INK,LIGHT,()->{}));
+                    TextView remove=button("×",PURPLE,WHITE,()->{pattern.remove(n);draw();});
+                    remove.setContentDescription("Remove trigger step "+(i+1));
+                    remove.setMinWidth(dp(48));
+                    add(row,remove,0);
+                    add(body,row,6);
+                }
+                LinearLayout addButtons=box(true);
+                fill(addButtons,button("+ Up tap",PURPLE,LIGHT,()->append("0")));
+                View gap=new View(MainActivity.this);
+                addButtons.addView(gap,dp(8),dp(1));
+                fill(addButtons,button("+ Down tap",PURPLE,LIGHT,()->append("1")));
+                add(body,addButtons,12);
+                StringBuilder description=new StringBuilder("Trigger: ");
+                for(int i=0;i<pattern.size();i++) description.append(i==0?"":" → ").append(pattern.get(i).equals("0")?"Up":"Down");
+                add(body,label(pattern.size()<2?"Add at least two taps. Up to eight taps per trigger.":description.toString(),13,SUB,false),10);
+            }
+        }
+        TriggerEditor editor=new TriggerEditor();
+        editor.draw();
+        dialog.setOnDismissListener(d->player.cancel());
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            if(pattern.size()<2) {
+                Toast.makeText(this,"Add at least two taps to make a trigger",Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int id=Macros.nextTriggerId(p);
+            StringBuilder value=new StringBuilder();
+            for(String key:pattern) value.append(key);
+            p.edit().putInt("nextTriggerId",id+1).putString("triggerPattern"+id,value.toString())
+                    .putBoolean("triggerActive"+id,true).putString("macro"+id,"").apply();
+            dialog.dismiss();
+            render();
+            edit(id);
+        });
+    }
+
     Switch toggle(String text,String key,int color) {
         Switch s=new Switch(this);
         s.setText(text);
@@ -352,7 +419,7 @@ public class MainActivity extends Activity {
         LinearLayout body=box(false);
         pad(body,20,12);
         container.addView(body);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Macros.gestures[index])
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Macros.triggerName(p,index))
             .setView(container).setNegativeButton("Cancel",null)
             .setPositiveButton("Save",(d,w)->{
                 p.edit().putString("macro"+index,String.join(",",steps)).apply();
@@ -381,7 +448,7 @@ public class MainActivity extends Activity {
             void draw() {
                 player.cancel();
                 body.removeAllViews();
-                add(body,label(steps.isEmpty()?(index>=3?"Hold to adjust media volume. Add a step to override it.":"Off · Add a step to enable this gesture."):"Tap a step to change it. Remove all steps to disable this gesture.",14,SUB,false),0);
+                add(body,label(steps.isEmpty()?((index==3||index==4)?"Hold to adjust media volume. Add a step to override it.":"Off · Add a step to enable this trigger."):"Tap a step to change it. Remove all steps to disable this trigger.",14,SUB,false),0);
                 for(int j=0;j<steps.size();j++) {
                     final int i=j;
                     LinearLayout row=box(true);
