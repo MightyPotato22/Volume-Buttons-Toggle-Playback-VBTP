@@ -1,12 +1,13 @@
 # VBPT for Android — Volume Buttons Toggle Playback
 
-Use the physical volume buttons on your Android phone to play or pause music, skip tracks, and run custom macros. Assign actions to double taps, holds, or a press of both volume buttons.
+Use the physical volume buttons on your Android phone to play or pause music, skip tracks, and run custom macros. Assign action steps to built-in gestures or create tap-sequence triggers such as Up → Down → Down.
 
-**[Download Volume Button Playback Controls v1.16](Volume-Button-Playback-Controls.apk)** · [Android Studio source](source/)
+**[Download Volume Button Playback Controls v1.17](Volume-Button-Playback-Controls.apk)** · [Android Studio source](source/)
 
 ## Features
 
-- Play, pause, or skip tracks with configurable volume button gestures.
+- Play, pause, or skip tracks with configurable volume-button gestures.
+- Create custom multi-tap trigger sequences and remove built-in or custom triggers.
 - Build macros with several actions and adjustable waits.
 - Preview five vibration presets, including Heartbeat and Whoop.
 - Adjust tap and hold timing. Dark theme is on by default.
@@ -15,7 +16,7 @@ Use the physical volume buttons on your Android phone to play or pause music, sk
 
 1. Download and install the APK on Android 8.0 or later.
 2. Open **VBPT** and enable **VBPT volume shortcuts** in Android Accessibility.
-3. Tap a gesture to edit its actions. Open **Settings → Vibration preset** to preview or choose feedback.
+3. Tap a trigger to edit its actions. Open **Settings → Vibration preset** to preview or choose feedback.
 
 ## Compatibility
 
