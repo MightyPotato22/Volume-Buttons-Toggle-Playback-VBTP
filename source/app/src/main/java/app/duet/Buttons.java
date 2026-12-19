@@ -116,7 +116,8 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
             return false;
         }
         int key = code==KeyEvent.KEYCODE_VOLUME_UP ? 0 : 1;
-        if (!enabled(0) && !enabled(1+key) && Gestures.volumeDirection(holdSteps(key),key)==key) return false;
+        if (!enabled(0) && !enabled(1+key) && Gestures.volumeDirection(holdSteps(key),key)==key
+                && !engine.sequenceRelevant(key)) return false;
         keepCpuAwakeForGesture();
         boolean pass;
         if (e.getAction()==KeyEvent.ACTION_DOWN) {
