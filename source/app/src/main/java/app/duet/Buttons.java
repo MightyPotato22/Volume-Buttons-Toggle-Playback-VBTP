@@ -64,11 +64,17 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
         if (!ShortcutSession.requested(this) && ShortcutSession.running) ShortcutSession.stop(this);
         if (!"session".equals(key)) reset();
     }
-    public boolean enabled(int i) { return !Macros.get(prefs,i).isEmpty(); }
+    public boolean enabled(int i) {
+        return i>=0 && Macros.triggerActive(prefs,i) && !Macros.get(prefs,i).isEmpty();
+    }
     public void trigger(int i) { macros.run(Macros.get(prefs,i),prefs); }
     public boolean systemKeys() { return prefs.getBoolean("immediateKeys",false); }
     public String holdSteps(int key) { return Macros.get(prefs,3+key); }
     public void volume(int key) { macros.volume(key); }
+    public int triggerLimit() { return Macros.nextTriggerId(prefs); }
+    public String triggerPattern(int gesture) {
+        return gesture<Macros.gestures.length ? Macros.triggerPattern(gesture) : Macros.triggerPattern(prefs,gesture);
+    }
     public int volumeLevel() { return macros.audio.getStreamVolume(AudioManager.STREAM_MUSIC); }
     public void restoreVolume(int level) {
         try {
