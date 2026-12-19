@@ -2,7 +2,7 @@
 
 Use the physical volume buttons on your Android phone to play or pause music, skip tracks, and run custom macros. Assign action steps to built-in gestures or create tap-sequence triggers such as Up → Down → Down.
 
-**[Download Volume Button Playback Controls v1.19](Volume-Button-Playback-Controls.apk)** · [Android Studio source](source/)
+**[Download Volume Button Playback Controls v1.20](Volume-Button-Playback-Controls.apk)** · [Android Studio source](source/)
 
 ## Features
 
