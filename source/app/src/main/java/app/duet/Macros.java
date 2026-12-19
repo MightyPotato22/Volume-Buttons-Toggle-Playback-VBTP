@@ -124,10 +124,13 @@ final class Macros {
         }
     }
     void run(String sequence, SharedPreferences preferences) {
+        run(sequence,preferences,0);
+    }
+    void run(String sequence, SharedPreferences preferences,long initialDelay) {
         cancel();
         if (sequence.isEmpty()) return;
         if (preferences.getBoolean("buzz", true)) vibrate(VibrationPreset.selected(preferences));
-        long delay = 0;
+        long delay = initialDelay;
         for (String step : sequence.split(",")) {
             if (step.startsWith("w")) delay += Integer.parseInt(step.substring(1));
             else {
