@@ -96,3 +96,8 @@ When a double tap is recognized with Pass first press to Android enabled, VBPT r
 ## Version 1.17
 
 Triggers can now use ordered volume-button tap sequences of two to eight steps, including mixed sequences such as Up → Down → Down. Longer triggers take priority over shorter matching prefixes. Built-in and custom triggers can be removed from the trigger list. Each trigger has its own action-step macro. When Pass first press to Android is enabled, VBPT restores the media volume to its pre-sequence level after a recognized sequence so Android volume changes from the taps are canceled.
+
+
+## Version 1.18
+
+After a trigger sequence is recognized, VBPT restores the media volume to its pre-sequence level immediately and rechecks it twice while Android finishes handling the passed key events. The trigger macro starts after that correction window, so explicit volume actions in the macro are preserved.
