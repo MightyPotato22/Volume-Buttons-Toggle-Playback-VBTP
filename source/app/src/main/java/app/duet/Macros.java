@@ -12,7 +12,28 @@ final class Macros {
     static final String[] names = {"Play / pause","Next track","Previous track","Play","Pause","Fast forward","Rewind","Volume up","Volume down","Wait","Open assistant"};
     static final int[] codes = {85,87,88,126,127,90,89};
     static String get(SharedPreferences prefs,int i) {
-        return prefs.getString("macro"+i,defaults[i]);
+        return prefs.getString("macro"+i,i<defaults.length?defaults[i]:"");
+    }
+    static int nextTriggerId(SharedPreferences prefs) {
+        return Math.max(gestures.length,prefs.getInt("nextTriggerId",gestures.length));
+    }
+    static boolean triggerActive(SharedPreferences prefs,int i) {
+        return prefs.getBoolean("triggerActive"+i,true);
+    }
+    static String triggerPattern(SharedPreferences prefs,int i) {
+        return prefs.getString("triggerPattern"+i,"");
+    }
+    static String triggerName(SharedPreferences prefs,int i) {
+        if(i<gestures.length) return gestures[i];
+        String pattern=triggerPattern(prefs,i);
+        StringBuilder label=new StringBuilder("Tap sequence");
+        for(int j=0;j<pattern.length();j++) label.append(j==0?" · ":" → ").append(pattern.charAt(j)=='0'?"Up":"Down");
+        return label.toString();
+    }
+    static String triggerPattern(int i) {
+        if(i==1) return "00";
+        if(i==2) return "11";
+        return "";
     }
     static String describe(String sequence) {
         if (sequence.isEmpty()) return "Off";
