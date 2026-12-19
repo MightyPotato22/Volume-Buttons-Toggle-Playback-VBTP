@@ -91,3 +91,8 @@ Choose Open assistant in a gesture macro to request the phone's voice assistant.
 ## Version 1.16
 
 When a double tap is recognized with Pass first press to Android enabled, VBPT restores the media volume to its level before the first press before running the assigned shortcut. This compensates for Android volume changes caused by that first press, including at the volume limits. The shortcut macro can still apply its own volume actions.
+
+
+## Version 1.17
+
+Triggers can now use ordered volume-button tap sequences of two to eight steps, including mixed sequences such as Up → Down → Down. Longer triggers take priority over shorter matching prefixes. Built-in and custom triggers can be removed from the trigger list. Each trigger has its own action-step macro. When Pass first press to Android is enabled, VBPT restores the media volume to its pre-sequence level after a recognized sequence so Android volume changes from the taps are canceled.
