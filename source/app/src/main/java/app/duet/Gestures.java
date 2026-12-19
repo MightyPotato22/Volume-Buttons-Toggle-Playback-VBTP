@@ -8,6 +8,8 @@ final class Gestures {
         String holdSteps(int key);
         boolean systemKeys();
         void volume(int key);
+        default int volumeLevel() { return -1; }
+        default void restoreVolume(int level) {}
     }
     static int volumeDirection(String steps,int key) {
         if (steps.isEmpty()) return key;
@@ -17,6 +19,7 @@ final class Gestures {
     }
     final boolean[] passed = new boolean[2], shortcut = new boolean[2];
     final int[] direction = new int[2];
+    final int[] initialVolume = {-1,-1};
     boolean passDown(int key,boolean repeat) {
         if (!passed[key]) return false;
         if (!repeat) return true;
@@ -38,6 +41,9 @@ final class Gestures {
         tick(time);
         if (down[key]) return;
         int other = 1-key;
+        if (pending[key] == 0) {
+            initialVolume[key] = out.systemKeys() && out.enabled(1+key) ? out.volumeLevel() : -1;
+        }
         shortcut[key] = false;
         passed[key] = out.systemKeys();
         down[key] = true;
@@ -53,6 +59,8 @@ final class Gestures {
             used[key] = true;
             passed[key] = false;
             shortcut[key] = true;
+            if (out.systemKeys() && initialVolume[key] >= 0) out.restoreVolume(initialVolume[key]);
+            initialVolume[key] = -1;
             out.trigger(1+key);
         } else {
             due[key] = time + (out.enabled(3+key) ? hold : window);
@@ -64,15 +72,20 @@ final class Gestures {
             tick(time);
             if (!used[key]) {
                 if (out.enabled(1+key)) pending[key] = time + window;
-                else single(key);
+                else {
+                    single(key);
+                    initialVolume[key] = -1;
+                }
             }
         }
+        if (cancelled && pending[key] == 0) initialVolume[key] = -1;
         down[key] = used[key] = repeating[key] = false;
     }
     void flush(int key) {
         if (pending[key] != 0) {
             pending[key] = 0;
             single(key);
+            initialVolume[key] = -1;
         }
     }
     long tick(long time) {
