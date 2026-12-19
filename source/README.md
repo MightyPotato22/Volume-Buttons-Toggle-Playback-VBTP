@@ -86,3 +86,8 @@ Open **Settings → Vibration preset** to choose Click, Thump, Double tap, Heart
 ## Version 1.13
 
 Choose Open assistant in a gesture macro to request the phone's voice assistant. Android and the assistant app decide whether the request can open, especially while locked or in the background. Power button gestures are handled by Android and the phone manufacturer. The Power button settings button opens Android Settings so you can look for those options.
+
+
+## Version 1.16
+
+When a double tap is recognized with Pass first press to Android enabled, VBPT restores the media volume to its level before the first press before running the assigned shortcut. This compensates for Android volume changes caused by that first press, including at the volume limits. The shortcut macro can still apply its own volume actions.
