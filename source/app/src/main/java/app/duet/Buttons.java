@@ -15,6 +15,17 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
     final Handler timer = new Handler(Looper.getMainLooper());
     PowerManager.WakeLock gestureWakeLock;
     private final int[] boundaryAtPress = {-1, -1};
+    private int pendingVolumeTarget=-1;
+    private long nextMacroDelay;
+    private final Runnable deferredVolumeRestore=()->{
+        int target=pendingVolumeTarget;
+        if(target>=0 && macros!=null && volumeLevel()!=target) {
+            try { macros.audio.setStreamVolume(AudioManager.STREAM_MUSIC,target,0); }
+            catch (SecurityException denied) {
+                android.util.Log.w("Duet","Could not finish volume compensation",denied);
+            }
+        }
+    };
     final Runnable releaseWakeLock=()->{
         if (gestureWakeLock!=null && gestureWakeLock.isHeld()) gestureWakeLock.release();
     };
@@ -67,7 +78,11 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
     public boolean enabled(int i) {
         return i>=0 && Macros.triggerActive(prefs,i) && !Macros.get(prefs,i).isEmpty();
     }
-    public void trigger(int i) { macros.run(Macros.get(prefs,i),prefs); }
+    public void trigger(int i) {
+        long delay=nextMacroDelay;
+        nextMacroDelay=0;
+        macros.run(Macros.get(prefs,i),prefs,delay);
+    }
     public boolean systemKeys() { return prefs.getBoolean("immediateKeys",false); }
     public String holdSteps(int key) { return Macros.get(prefs,3+key); }
     public void volume(int key) { macros.volume(key); }
@@ -77,12 +92,20 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
     }
     public int volumeLevel() { return macros.audio.getStreamVolume(AudioManager.STREAM_MUSIC); }
     public void restoreVolume(int level) {
+        if(level<0) return;
+        pendingVolumeTarget=level;
+        nextMacroDelay=190;
+        timer.removeCallbacks(deferredVolumeRestore);
         try {
-            if (level >= 0 && volumeLevel() != level)
+            if (volumeLevel() != level)
                 macros.audio.setStreamVolume(AudioManager.STREAM_MUSIC,level,0);
         } catch (SecurityException denied) {
             android.util.Log.w("Duet","Could not restore volume after double tap",denied);
         }
+        // Android may finish applying passed hardware key events after the
+        // accessibility callback. Reassert the pre-gesture level twice.
+        timer.postDelayed(deferredVolumeRestore,85);
+        timer.postDelayed(deferredVolumeRestore,170);
     }
     protected boolean onKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
