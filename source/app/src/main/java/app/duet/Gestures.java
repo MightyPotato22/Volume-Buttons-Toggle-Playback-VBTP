@@ -27,7 +27,10 @@ final class Gestures {
     static final class Tap {
         final int key, volume;
         final long time;
-        Tap(int key,int volume,long time) { this.key=key; this.volume=volume; this.time=time; }
+        final boolean nativePassed;
+        Tap(int key,int volume,long time,boolean nativePassed) {
+            this.key=key; this.volume=volume; this.time=time; this.nativePassed=nativePassed;
+        }
     }
     final java.util.ArrayList<Tap> taps = new java.util.ArrayList<>();
     long tapDeadline;
@@ -67,7 +70,11 @@ final class Gestures {
         return false;
     }
     boolean startsSequence(int key) { return hasPrefix(""+key); }
-    void deliverTap(Tap tap) { single(tap.key); }
+    boolean sequenceRelevant(int key) { return !taps.isEmpty() || startsSequence(key); }
+    void deliverTap(Tap tap) {
+        if(out.systemKeys() && tap.nativePassed) return;
+        out.volume(tap.key);
+    }
     void triggerSequence(int gesture,int length) {
         if(out.systemKeys() && length>0 && taps.get(0).volume>=0)
             out.restoreVolume(taps.get(0).volume);
@@ -119,7 +126,7 @@ final class Gestures {
     void recordTap(int key,long time) {
         if(taps.isEmpty() && !startsSequence(key)) { single(key); return; }
         if(!taps.isEmpty() && time-taps.get(taps.size()-1).time>window) flushTaps();
-        taps.add(new Tap(key,initialVolume[key],time));
+        taps.add(new Tap(key,initialVolume[key],time,passed[key]));
         analyzeTaps(time);
     }
     final Output out;
@@ -137,7 +144,8 @@ final class Gestures {
         int other = 1-key;
         initialVolume[key] = out.systemKeys() && startsSequence(key) ? out.volumeLevel() : -1;
         shortcut[key] = false;
-        passed[key] = out.systemKeys();
+        boolean sequenceContinuation=!taps.isEmpty() && hasPrefix(tapPattern()+key);
+        passed[key] = out.systemKeys() && !sequenceContinuation;
         down[key] = true;
         start[key] = time;
         if (down[other] && !used[other] && time-start[other] < window && out.enabled(0)) {
