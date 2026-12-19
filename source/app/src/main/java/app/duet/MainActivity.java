@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
             LinearLayout session=box(false);
             session.setBackground(bg(SURFACE,22));
             pad(session,16,12);
-            add(session,toggle("Hide Duet from Recents","excludeRecents",INK),0);
+            add(session,toggle("Hide from recents","excludeRecents",INK),0);
             if (active) {
             add(session,toggle("Keep shortcuts running","session",INK),0);
             }
