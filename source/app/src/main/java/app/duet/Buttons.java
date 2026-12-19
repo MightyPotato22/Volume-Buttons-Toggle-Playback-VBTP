@@ -69,6 +69,15 @@ public final class Buttons extends AccessibilityService implements Gestures.Outp
     public boolean systemKeys() { return prefs.getBoolean("immediateKeys",false); }
     public String holdSteps(int key) { return Macros.get(prefs,3+key); }
     public void volume(int key) { macros.volume(key); }
+    public int volumeLevel() { return macros.audio.getStreamVolume(AudioManager.STREAM_MUSIC); }
+    public void restoreVolume(int level) {
+        try {
+            if (level >= 0 && volumeLevel() != level)
+                macros.audio.setStreamVolume(AudioManager.STREAM_MUSIC,level,0);
+        } catch (SecurityException denied) {
+            android.util.Log.w("Duet","Could not restore volume after double tap",denied);
+        }
+    }
     protected boolean onKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
         if (code!=KeyEvent.KEYCODE_VOLUME_UP && code!=KeyEvent.KEYCODE_VOLUME_DOWN) return false;
