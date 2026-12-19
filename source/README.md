@@ -106,3 +106,8 @@ After a trigger sequence is recognized, VBPT restores the media volume to its pr
 ## Version 1.19
 
 With Pass first press to Android enabled, VBPT lets the first tap reach Android but intercepts a later tap once it can match an active trigger sequence. If that partial sequence fails, VBPT replays the intercepted volume adjustment. This prevents Android from applying the final key step after the volume compensation runs.
+
+
+## Version 1.20
+
+Volume compensation uses the observed difference from the saved media level. If the sequence started at the minimum or maximum, it applies up to one inverse adjustment per tap; these extra corrections saturate at that saved limit. Away from the limits it applies only the measured number of steps.
