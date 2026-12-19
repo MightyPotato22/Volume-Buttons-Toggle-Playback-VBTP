@@ -101,3 +101,8 @@ Triggers can now use ordered volume-button tap sequences of two to eight steps, 
 ## Version 1.18
 
 After a trigger sequence is recognized, VBPT restores the media volume to its pre-sequence level immediately and rechecks it twice while Android finishes handling the passed key events. The trigger macro starts after that correction window, so explicit volume actions in the macro are preserved.
+
+
+## Version 1.19
+
+With Pass first press to Android enabled, VBPT lets the first tap reach Android but intercepts a later tap once it can match an active trigger sequence. If that partial sequence fails, VBPT replays the intercepted volume adjustment. This prevents Android from applying the final key step after the volume compensation runs.
